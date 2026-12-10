@@ -103,3 +103,32 @@ fn test_sea_insert_and_raw_select() -> Result<()> {
 
 	Ok(())
 }
+
+#[test]
+fn test_rusqlite_binder_bind_edge_values() -> Result<()> {
+	use sea_query::Expr;
+
+	// -- Setup & Fixtures
+	let conn = Connection::open_in_memory()?;
+	let mut query = Query::select();
+	query
+		.expr(Expr::val(None::<i64>))
+		.expr(Expr::val('é'))
+		.expr(Expr::val(vec![0_u8, 255]))
+		.expr(Expr::val(u64::MAX));
+	let (sql, values) = query.build_rusqlite(SqliteQueryBuilder);
+
+	// -- Exec
+	let (absent, character, bytes, clamped): (Option<i64>, String, Vec<u8>, i64) =
+		conn.query_row(&sql, &*values.as_params(), |row| {
+			Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
+		})?;
+
+	// -- Check
+	assert_eq!(absent, None);
+	assert_eq!(character, "é");
+	assert_eq!(bytes, [0, 255]);
+	assert_eq!(clamped, i64::MAX);
+
+	Ok(())
+}

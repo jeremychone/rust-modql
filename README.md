@@ -4,7 +4,7 @@
 
 In essence, it offers a MongoDB-like filter syntax that is storage-agnostic, has built-in support for [sea-query](https://crates.io/crates/sea-query), and can be expressed either in JSON or Rust types.
 
-**IMPORTANT** Use the same `rusqlite` "top" version from the [Cargo.toml](Cargo.toml) of this crate. 
+**IMPORTANT** Use the same `rusqlite` "top" version from the [Cargo.toml](Cargo.toml) of this crate.
 
 [Overview](#quick-overview) · [Conditional Operators](#conditional-operators) · [Running Examples](#running-examples) · [More Info](#more-info) · [Changelog](CHANGELOG.md)
 
@@ -128,17 +128,17 @@ The following tables show the list of possible operators for each type.
 
 `OpValInt32`, `OpValInt64`, `OpValFloat64`
 
-| Operator | Meaning                                       | Example                                  |
-| -------- | --------------------------------------------- | ---------------------------------------- |
-| `$eq`    | Exact match with one value                    | `{age: {"$eq": 24}}` same as `{age: 24}` |
-| `$in`    | Exact match within a list of values (or)      | `{age: {"$in": [23, 24]}}`               |
-| `$not`   | Exclude any exact match                       | `{age: {"$not": 24}}`                    |
-| `$notIn` | Exclude any exact within a list               | `{age: {"$notIn": [24]}}`                |
-| `$lt`    | Lesser Than                                   | `{age: {"$lt": 30}}`                     |
-| `$lte`   | Lesser Than or =                              | `{age: {"$lte": 30}}`                    |
-| `$gt`    | Greater Than                                  | `{age: {"$gt": 30}}`                     |
-| `$gte`   | Greater Than or =                             | `{age: {"$gte": 30}}`                    |
-| `$null`  | If the value is null                          | `{name: {"$null": true}}`                |
+| Operator | Meaning                                  | Example                                  |
+| -------- | ---------------------------------------- | ---------------------------------------- |
+| `$eq`    | Exact match with one value               | `{age: {"$eq": 24}}` same as `{age: 24}` |
+| `$in`    | Exact match within a list of values (or) | `{age: {"$in": [23, 24]}}`               |
+| `$not`   | Exclude any exact match                  | `{age: {"$not": 24}}`                    |
+| `$notIn` | Exclude any exact within a list          | `{age: {"$notIn": [24]}}`                |
+| `$lt`    | Lesser Than                              | `{age: {"$lt": 30}}`                     |
+| `$lte`   | Lesser Than or =                         | `{age: {"$lte": 30}}`                    |
+| `$gt`    | Greater Than                             | `{age: {"$gt": 30}}`                     |
+| `$gte`   | Greater Than or =                        | `{age: {"$gte": 30}}`                    |
+| `$null`  | If the value is null                     | `{name: {"$null": true}}`                |
 
 ### Bool Operators
 
@@ -154,12 +154,12 @@ The following tables show the list of possible operators for each type.
 
 The `examples/` folder contains runnable examples that go from plain `rusqlite` usage to `rusqlite` + `sea-query`. Each example declares the features it needs through the `[[example]] required-features` entries in [Cargo.toml](Cargo.toml), so the matching `--features` flag below is required.
 
-| Example | What it shows | Features |
-| --- | --- | --- |
-| `c01-rusqlite-query-select` | Raw `SELECT` built from `Task::field_metas().sql_col_refs()` | `with-rusqlite` |
-| `c01-rusqlite-join` | Raw SQL `LEFT JOIN`, with a column mapped via `#[field(rel = "..")]` | `with-rusqlite` |
-| `c02-rusqlite-sea-query-select` | Select built with `sea-query` and bound with `build_rusqlite` | `with-rusqlite,with-sea-query` |
-| `c02-rusqlite-sea-query-join` | Join built with `sea-query` and bound with `build_rusqlite` | `with-rusqlite,with-sea-query` |
+| Example                         | What it shows                                                        | Features                       |
+| ------------------------------- | -------------------------------------------------------------------- | ------------------------------ |
+| `c01-rusqlite-query-select`     | Raw `SELECT` built from `Task::field_metas().sql_col_refs()`         | `with-rusqlite`                |
+| `c01-rusqlite-join`             | Raw SQL `LEFT JOIN`, with a column mapped via `#[field(rel = "..")]` | `with-rusqlite`                |
+| `c02-rusqlite-sea-query-select` | Select built with `sea-query` and bound with `build_rusqlite`        | `with-rusqlite,with-sea-query` |
+| `c02-rusqlite-sea-query-join`   | Join built with `sea-query` and bound with `build_rusqlite`          | `with-rusqlite,with-sea-query` |
 
 ```sh
 # From the repository root

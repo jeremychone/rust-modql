@@ -41,3 +41,38 @@ fn test_rust_sqlite_derives() -> Result<()> {
 
 	Ok(())
 }
+
+#[test]
+fn test_sqlite_to_value_bind_derived_values() -> Result<()> {
+	// -- Setup & Fixtures
+	#[derive(Clone, Copy)]
+	struct ConversionOnly(i64);
+
+	/// Converts the wrapped field without requiring it to implement `ToSql`.
+	impl From<ConversionOnly> for rusqlite::types::Value {
+		fn from(value: ConversionOnly) -> Self {
+			Self::Integer(value.0)
+		}
+	}
+
+	#[derive(SqliteToValue)]
+	struct WrappedConversionOnly(ConversionOnly);
+
+	let conn = Connection::open_in_memory()?;
+	let id = SimpleId(123);
+	let kind = DItemKind::Md;
+	let wrapped = WrappedConversionOnly(ConversionOnly(456));
+
+	// -- Exec
+	let (id, kind, wrapped): (i64, String, i64) =
+		conn.query_row("SELECT ?1, ?2, ?3", (&id, &kind, &wrapped), |row| {
+			Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+		})?;
+
+	// -- Check
+	assert_eq!(id, 123);
+	assert_eq!(kind, "Md");
+	assert_eq!(wrapped, 456);
+
+	Ok(())
+}

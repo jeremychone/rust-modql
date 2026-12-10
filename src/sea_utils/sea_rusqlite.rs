@@ -2,10 +2,7 @@
 //! This is to see if we can avoid the dependency catch-22 with the rusqlite and sea-query by inlining the binding lib
 //! https://github.com/SeaQL/sea-query/blob/master/sea-query-rusqlite/src/lib.rs
 
-use rusqlite::{
-	Result, ToSql,
-	types::{Null, ToSqlOutput},
-};
+use rusqlite::{Result, ToSql, types::{Assign, Null}};
 use sea_query::{OptionEnum, Value};
 use sea_query::{QueryBuilder, query::*};
 
@@ -51,49 +48,43 @@ impl_rusqlite_binder!(DeleteStatement);
 impl_rusqlite_binder!(WithQuery);
 
 impl ToSql for RusqliteValue {
-	fn to_sql(&self) -> Result<ToSqlOutput<'_>> {
-		macro_rules! opt_string_to_sql {
-			( $v: expr ) => {
-				match $v {
-					Some(v) => Ok(ToSqlOutput::from(v)),
-					None => Null.to_sql(),
-				}
-			};
-		}
-
+	fn to_sql(&self, assign: Assign<'_>) -> Result<()> {
 		match &self.0 {
-			Value::Bool(v) => v.to_sql(),
-			Value::TinyInt(v) => v.to_sql(),
-			Value::SmallInt(v) => v.to_sql(),
-			Value::Int(v) => v.to_sql(),
-			Value::BigInt(v) => v.to_sql(),
-			Value::TinyUnsigned(v) => v.to_sql(),
-			Value::SmallUnsigned(v) => v.to_sql(),
-			Value::Unsigned(v) => v.to_sql(),
+			Value::Bool(v) => v.to_sql(assign),
+			Value::TinyInt(v) => v.to_sql(assign),
+			Value::SmallInt(v) => v.to_sql(assign),
+			Value::Int(v) => v.to_sql(assign),
+			Value::BigInt(v) => v.to_sql(assign),
+			Value::TinyUnsigned(v) => v.to_sql(assign),
+			Value::SmallUnsigned(v) => v.to_sql(assign),
+			Value::Unsigned(v) => v.to_sql(assign),
 			//-- JC-2026-11-09: Make an approximation for now, to i64
 			//                  This is not a perfect options, but panic should not either
 			Value::BigUnsigned(v) => match v {
 				Some(v) => {
 					// Safely converts to i64, fallback to i64::MAX if it overflows u64
 					let clamped_val = i64::try_from(*v).unwrap_or(i64::MAX);
-					Ok(ToSqlOutput::from(clamped_val))
+					clamped_val.to_sql(assign)
 				}
-				None => Null.to_sql(),
+				None => Null.to_sql(assign),
 			},
-			Value::Float(v) => v.to_sql(),
-			Value::Double(v) => v.to_sql(),
+			Value::Float(v) => v.to_sql(assign),
+			Value::Double(v) => v.to_sql(assign),
 			Value::String(v) => match v {
-				Some(v) => v.as_str().to_sql(),
-				None => Null.to_sql(),
+				Some(v) => v.as_str().to_sql(assign),
+				None => Null.to_sql(assign),
 			},
 			Value::Enum(v) => match v {
-				OptionEnum::Some(v) => v.value.as_ref().to_sql(),
-				OptionEnum::None(_) => Null.to_sql(),
+				OptionEnum::Some(v) => v.value.as_ref().to_sql(assign),
+				OptionEnum::None(_) => Null.to_sql(assign),
 			},
-			Value::Char(v) => opt_string_to_sql!(v.map(|v| v.to_string())),
+			Value::Char(v) => match v {
+				Some(v) => v.to_string().to_sql(assign),
+				None => Null.to_sql(assign),
+			},
 			Value::Bytes(v) => match v {
-				Some(v) => v.as_slice().to_sql(),
-				None => Null.to_sql(),
+				Some(v) => v.as_slice().to_sql(assign),
+				None => Null.to_sql(assign),
 			},
 		}
 	}

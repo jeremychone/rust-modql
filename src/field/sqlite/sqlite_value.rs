@@ -1,5 +1,5 @@
 use rusqlite::Result as RusqliteResult;
-use rusqlite::types::{ToSql, ToSqlOutput, Value as RusqliteValue};
+use rusqlite::types::{Assign, ToSql, Value as RusqliteValue};
 use serde::Serialize;
 use serde_json::Value as JsonValue;
 
@@ -21,13 +21,13 @@ impl SqliteValue {
 // region:    --- ToSql Implementation
 
 impl ToSql for SqliteValue {
-	fn to_sql(&self) -> RusqliteResult<ToSqlOutput<'_>> {
+	fn to_sql(&self, assign: Assign<'_>) -> RusqliteResult<()> {
 		match self {
-			SqliteValue::RusqliteValue(value) => value.to_sql(),
+			SqliteValue::RusqliteValue(value) => value.to_sql(assign),
 			SqliteValue::SerdeValue(json_value) => {
 				// Convert serde_json::Value to rusqlite::Value first (will be string )
 				let rusqlite_value = json_value_to_rusqlite_value(json_value);
-				Ok(ToSqlOutput::Owned(rusqlite_value))
+				rusqlite_value.to_sql(assign)
 			}
 		}
 	}
@@ -76,3 +76,5 @@ fn json_value_to_rusqlite_value(json_value: &JsonValue) -> RusqliteValue {
 }
 
 // endregion: --- Support
+
+// region:    --- Tests

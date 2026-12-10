@@ -57,8 +57,9 @@ fn process_struct(name: Ident, _data: DataStruct) -> proc_macro2::TokenStream {
 
 		/// Implement ToSql
 		impl rusqlite::types::ToSql for #name {
-      fn to_sql(&self) -> rusqlite::Result<rusqlite::types::ToSqlOutput<'_>> {
-        Ok(rusqlite::types::ToSqlOutput::Owned(self.0.into()))
+      fn to_sql(&self, assign: rusqlite::types::Assign<'_>) -> rusqlite::Result<()> {
+        let value: rusqlite::types::Value = self.0.into();
+        rusqlite::types::ToSql::to_sql(&value, assign)
       }
 		}
 	};
@@ -119,12 +120,12 @@ fn process_enum(name: Ident, data: DataEnum) -> proc_macro2::TokenStream {
 
 		/// Implement ToSql
 	  impl rusqlite::types::ToSql for #name {
-      fn to_sql(&self) -> rusqlite::Result<rusqlite::types::ToSqlOutput<'_>> {
+      fn to_sql(&self, assign: rusqlite::types::Assign<'_>) -> rusqlite::Result<()> {
         let val = match self {
         #(#arms)*
-        }.to_string();
+        };
 
-        Ok(rusqlite::types::ToSqlOutput::Owned(val.into()))
+        rusqlite::types::ToSql::to_sql(&val, assign)
       }
 	  }
 
