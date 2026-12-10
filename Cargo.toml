@@ -1,6 +1,6 @@
 [workspace.package]
 version = "0.10.0"
-publish = false # WIP, set to true to release
+publish = true # set to true to release
 
 [package]
 name = "modql"
